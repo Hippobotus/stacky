@@ -1,87 +1,70 @@
-[Stacky] Simple icon stacks solution for Windows
-============================================================================================
+# Stacky
 
-WARNING: This project is no longer maintained.
-----------------------------------------------
+Stacky displays a directory as a clickable Windows menu. It can be pinned to the taskbar to group shortcuts, files, and folders.
 
-As you can tell from the commit history, the project hasn't been updated for a long time. Since I no longer use Windows, 
-I don't really have an easy way to even compile it anymore.
+## Usage
 
-Thank you for your kind words in the open issues (I just closed them all, as I won't be able to address them).
+Run `stacky.exe <folder-path> [-config <filename.ini>]`. Quote paths containing spaces. The optional INI path is relative to the executable directory unless it is absolute.
 
-Please feel free to fork the project and improve it. Good luck! :)
+Example shortcut target:
 
+```text
+"D:\Stacky\stacky.exe" "D:\Stacks\Network" -config "network.ini"
+```
 
-What is it
-----------
+Stacky caches scanned icons and metadata in a `cache` directory beside `stacky.exe`; a stack named `Network` uses `cache\Network.cache`. The cache is refreshed when stack contents change. Directories open as nested menus; middle-clicking any menu entry opens its target directly. Menus are positioned within the work area of the monitor containing the pointer.
 
-Stacky is a small program for Windows that displays contents of a given directory as a list of clickable, labled icons.
+## INI configuration
 
+Put settings in the `[stacker]` section. Repeated `barbreakbefore` and `barbreakafter` keys are supported. Comma-separated lists may quote names containing commas.
 
-Installation
-------------
+```ini
+[stacker]
+offsetX=0
+offsetY=0
+ShowAtMousePosition=1
+iconSize=32
+onlyfiles=0
+onlyfolders=0
+SortValue=1
+SortFoldersFirst=1
+menuTextMargin=85
+darkmode=1
+menuBGColor=0x231f20
+menuTextColor=0xfff7e1
+menuSelectedBGColor=0x583068
+menuSelectedTextColor=0xfbfe82
+ShowOpenCurrentFolder=0
+fontName=Cascadia Code,Arial
+fontSize=11
+fontWeight=400
+fontItalic=0
+fontStrike=0
+fontUnderline=0
+showonly=m3u,mp3
+hideext=exe,cmd,bat,ttf
+blockfolders='folder1','folder2'
+blockfiles=desktop.ini
+blockext=ini,bak,cfg
+barbreakbefore 'Quick Compiler.lnk'
+barbreakafter 'JadualSifirDarab.pdf'
+```
 
-There is no installation. Just download precompiled package from `binaries` directory (`stacky-x64.zip`, also contains CRT dependencies) and unzip.
+- `offsetX` and `offsetY` position the menu relative to the pointer. `ShowAtMousePosition=1` anchors the menu at the pointer; the configured offsets are applied in either mode.
+- `iconSize` accepts 8, 16, 24, 32, 48, or 64 pixels. `menuTextMargin` sets the minimum text-column width; if omitted, the menu width follows its longest item.
+- `SortValue` is `0` creation date, `1` last access date, `2` case-insensitive name, `3` case-sensitive name, `4` case-insensitive extension, or `5` case-sensitive extension. `SortFoldersFirst=1` keeps folders before files for every sort mode.
+- `darkmode` enables dark colors. When disabled, custom `menuBGColor`, `menuTextColor`, `menuSelectedBGColor`, and `menuSelectedTextColor` still apply; colors use `0xRRGGBB`.
+- `fontName` accepts up to five comma-separated font choices. `fontSize`, `fontWeight`, `fontItalic`, `fontStrike`, and `fontUnderline` configure menu text.
+- `onlyfiles` and `onlyfolders` restrict the menu to that item type. `showonly` includes only listed file extensions. `hideext` adds extensions to the defaults `pif,url,lnk`.
+- `blockfolders`, `blockfiles`, and `blockext` filter matching entries recursively. All folders are expanded as submenus, including nested folders.
+- `ShowOpenCurrentFolder` adds an `Open here...` item at the bottom of the root menu. A bar-break value matches an item's name or relative path.
 
-Direct link to precompiled binaries: https://github.com/pawelt/stacky/blob/master/binaries/stacky-x64.zip?raw=true
+## Build
 
+Build the solution in `vsproj\stacky.sln` with Visual Studio, or compile `src\stacky.cpp` and its resource script with a Windows-targeting C++ toolchain. The resource includes the Common Controls v6 manifest.
 
-Compilation
------------
+The standalone INI/cache regression test can be built with the MSYS2 UCRT64 compiler and the same Windows system libraries:
 
-You can build Stacky with free Microsoft tools, using solution file in the `vsproj` directory.
-
-Full source code (about 500 lines of C++ code) is available in `src` directory.
-
-
-How to use it
--------------
-
-1. Create a regular windows shortcut to `stacky.exe`.
-2. Create a folder and put shortcuts to your programs there.
-3. Edit the shortcut and add the folder's path to the `Target` field, so it looks something like this:
-
-      `D:\pawel\Programs\Stacky\stacky.exe  D:\pawel\Stacks\Games`
-      
-4. Drag the stack shortcut to your taskbar.
-
-That's all. You can click the Stacky shortcut on the taskbar to open the new stack.
-
-
-Why is it useful
-----------------
-
-You can replace a bunch of icons on your taskbar with one icon. 
-
-Say you use Photoshop, Illustrator, Axure and couple other design-related programs. Instead of putting individual shortucts in your taskbar, you can create a folder called "Design", put all your design shortcuts there and create one shortcut on a taskbar.
-
-Whenever you click on the icon, you will see all the icons you put in the folder, ready to launch.
-
-If you have 30+ programs, it is really convenient to split them into couple groups, instead of squizing in all icons right in the taskbar.
-
-Stacks with shortcuts to folders to your projects, movies, pictures and anything else work great too.
-
-
-Why would you use Stacky instead of...
---------------------------------------
-
-There are couple products on the market that do similar thing, like [RocketDock](http://rocketdock.com/) or [7stacks](http://alastria.com/software/7stacks/). In fact, I used 7stacks for quite some time. These are fine products, but stacky has some unique features that you may like:
-
-- it is open source and 100% free
-- it does one thing and does it well
-- it's very small, requires no installation, no external configuration etc.
-- but most of all, it's the fastest available solution
-
-
-Why is it so fast?
-------------------
-
-Because Stacky caches stacked icons. Instead of reading and analyzing `.lnk` files (Windows shortcuts), and then fetching icons from corresponding executables every time you open a stack, Stacky stores all icons in one small file in the stack folder. When user opens a stack, no `.lnk` file nor `.exe` files are touched. Only Stacky cache file.
-
-Any time the shortcuts folder is modified (new shrtcut is added etc.), the cache is rebuilt.
-
-7stacks every now and then makes you wait good couple seconds, before it renders the stack. Stacky never, ever does it. Stacks are displayed immediately, every time.
-
-That's why stacky is faster than anything I've seen so far.
-
-
+```text
+C:\msys64\ucrt64\bin\g++.exe -std=c++11 -DUNICODE -D_UNICODE tests\config_parser_test.cpp -o config-parser-test.exe -lcomctl32 -lgdi32 -lmsimg32 -lole32 -lshell32 -lshlwapi -luser32
+```
